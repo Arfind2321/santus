@@ -21,5 +21,6 @@ services:
     volumes:
       - ./app/build/:/www:ro
       - ./nginx:/etc/nginx/conf.d/:ro
+      - ./cert:/root/cert/:ro
       - ./static:/static:ro
     restart: unless-stopped
