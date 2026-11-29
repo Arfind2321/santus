@@ -361,8 +361,9 @@ FodyWeavers.xsd
 .DS_Store?
 
 app.db
-/src/central-db
-/src/static/static/*.*
+/src/santusApi-db/settings.json
+/src/santusApi-db
+/src/static/static-img/*.*
 
 model.py
 model.py
