@@ -110,7 +110,20 @@ export default function MainPage() {
                                     </div>
                                 ) :
                                 (
-                                    <h1>Игра пока что не началась</h1>
+                                    <div>
+                                       <h1>Игра пока что не началась</h1>
+                                       {
+                                        user.id == 1 ?  
+                                            <Button onClicked={
+                                                async () =>  {
+                                                    if (await makeAuthorizedGETRequest("/api/game/start", token)) {
+                                                        window.location.reload();
+                                                    }
+                                                }
+                                            }>Начать игру</Button> :
+                                            ""
+                                       }
+                                    </div>
                                 )
                             }
                         </div>
@@ -149,7 +162,13 @@ async function makeAuthorizedGETRequest(url, token) {
     });
 
     if (resp.status == 200) {
-        return await resp.json();
+        try {
+            return await resp.json();
+        }
+        catch {
+
+        }
+        return true;
     }
 
     return null;
