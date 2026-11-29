@@ -1,0 +1,4 @@
+.circular-avatar {
+    height: 100%;
+    clip-path: circle();
+}

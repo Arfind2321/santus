@@ -1,0 +1,28 @@
+.App {
+  text-align: center;
+
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+
+  height: 100%;
+  
+  background-color: var(--color-background);
+}
+
+@media screen and ( max-width: 500px ) { 
+  .App { 
+    flex-direction: column;
+    height: auto;
+  }
+}
+
+.outLet {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+
+  margin: 10px;
+}

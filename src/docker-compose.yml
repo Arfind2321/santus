@@ -1,0 +1,25 @@
+name: santus
+
+services:
+  santus-api:
+    user: "0:0"
+    build:
+      context: .
+      dockerfile: santusApi/santusApi/Dockerfile
+    volumes:
+      - ./santusApi-db:/db
+      - ./static:/static:rw
+  nginx:
+    user: "0:0"
+    image: nginx:1.31.8
+    container_name: nginx
+    expose:
+      - 80
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./app/build/:/www:ro
+      - ./nginx:/etc/nginx/conf.d/:ro
+      - ./static:/static:ro
+    restart: unless-stopped
