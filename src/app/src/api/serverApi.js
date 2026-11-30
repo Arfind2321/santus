@@ -81,10 +81,32 @@ export async function getToken() {
  * @returns {boolean}
  */
 export async function uploadAvatar(file) {
-    var data = new FormData()
-    data.append('uploadedFile', file)
+    try {
+        var data = new FormData()
+        data.append('uploadedFile', file)
+        var token = await getToken();
+        var resp = await fetch(!isProd ? "http://127.0.0.1/api/gifting/uploadAvatar" : "/api/gifting/uploadAvatar", {
+        method: "POST",
+        //mode: "no-cors",
+        cache: "no-cache",
+        credentials: "same-origin",
+        headers: {
+            "Authorization": token
+        },
+        body: body
+        });
 
-    return await makeAuthorizedPOSTRequest("/api/gifting/uploadAvatar", data);
+        if (resp.status == 200) {
+            return await resp.json();
+        }
+
+        return {};
+    }
+    catch(ex) {
+        InvokeException(ex);
+        console.error(ex);
+        return {};
+    }
 }
 
 export async function makeAuthorizedGETRequest(url) {
@@ -130,7 +152,7 @@ export async function makeAuthorizedPOSTRequest(url, body) {
       credentials: "same-origin",
       headers: {
         "Authorization": token,
-        //"Content-Type": "application/json",
+        "Content-Type": "application/json",
       },
       body: body
     });
