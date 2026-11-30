@@ -46,7 +46,7 @@ namespace santusApi.Controllers
 
             if (user == null) return Unauthorized();
 
-            if (user.Id != 1) return Forbid();
+            if (user.Id != 1) return BadRequest();
 
             GameStatus game = await _settings.LoadDataAsync();
 
@@ -76,7 +76,7 @@ namespace santusApi.Controllers
 
             if (user == null) return Unauthorized();
 
-            if (user.Id != 1) return Forbid();
+            if (user.Id != 1) return BadRequest();
 
             GameStatus game = await _settings.LoadDataAsync();
 

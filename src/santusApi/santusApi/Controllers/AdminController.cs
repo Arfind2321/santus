@@ -29,7 +29,7 @@ namespace santusApi.Controllers
 
             if (user == null) return Unauthorized();
 
-            if (user.Id != 1 && user.Id != 2) return BadRequest();
+            if (user.Id != 1 && user.Id != 11) return BadRequest();
 
             List<GiftingInfo> giftingInfos = _giftingService.GetGiftings();
 

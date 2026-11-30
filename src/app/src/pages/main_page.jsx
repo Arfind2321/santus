@@ -112,7 +112,7 @@ export default function MainPage() {
                                             }
                                         }>Мне подарят</Button>
                                         {
-                                        user.id == 1 || user.id == 2 ?  
+                                        user.id == 1 || user.id == 11 ?  
                                             <Button onClicked={
                                                 async (callback) =>  {
                                                     navigate("/gifts");
