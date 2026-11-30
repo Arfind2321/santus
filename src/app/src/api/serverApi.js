@@ -86,14 +86,14 @@ export async function uploadAvatar(file) {
         data.append('uploadedFile', file)
         var token = await getToken();
         var resp = await fetch(!isProd ? "http://127.0.0.1/api/gifting/uploadAvatar" : "/api/gifting/uploadAvatar", {
-        method: "POST",
-        //mode: "no-cors",
-        cache: "no-cache",
-        credentials: "same-origin",
-        headers: {
-            "Authorization": token
-        },
-        body: body
+            method: "POST",
+            //mode: "no-cors",
+            cache: "no-cache",
+            credentials: "same-origin",
+            headers: {
+                "Authorization": token
+            },
+            body: data
         });
 
         if (resp.status == 200) {
