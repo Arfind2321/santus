@@ -7,17 +7,15 @@ import Game from '../models/game';
 import CircularAvatar from '../base/circularAvatar';
 import Button from '../base/button';
 import CircularLoader from '../base/circularLoader';
+import { getGift } from '../api/serverApi';
 
 export default function GiftPage() {
     const [status, setStatus] = React.useState(null);
     const navigate = useNavigate();
 
-    var myStorage = window.localStorage;
-    const token = myStorage.getItem("token");
-
     useEffect(() => {
         async function fetchGift() {
-            const resp = await getGift(token);
+            const resp = await getGift();
 
             if (resp == null) {
                 navigate("/");
@@ -49,41 +47,13 @@ export default function GiftPage() {
                         <Panel><h2>{status == 4 ? "> " : ""} Подарок готов к вручению</h2></Panel>
                     </div>
                     <Button onClicked={
-                            () => {
+                            (callback) => {
                                 navigate("/");
+                                callback(true);
                             }
                     }>Назад</Button>
                 </div>
             </Panel>
         </div>
     );
-}
-
-async function getGift(token) {
-  return await makeAuthorizedGETRequest("/api/gifting/gift", token);
-}
-
-async function makeAuthorizedGETRequest(url, token) {
-  try {
-    var resp = await fetch(url, {
-      method: "GET",
-      //mode: "no-cors",
-      cache: "no-cache",
-      credentials: "same-origin",
-      headers: {
-        "Authorization": token,
-        "Content-Type": "application/json",
-      }
-    });
-
-    if (resp.status == 200) {
-        return await resp.json();
-    }
-
-    return null;
-  }
-  catch(ex) {
-    console.error(ex);
-    return null;
-  }
 }

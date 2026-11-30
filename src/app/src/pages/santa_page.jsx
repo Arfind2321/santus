@@ -9,6 +9,7 @@ import Button from '../base/button';
 import CircularLoader from '../base/circularLoader';
 import Santa from '../models/santa';
 import { GetGiftStatusMinimalName } from '../models/giftStatuses';
+import { getSanta, setStatus } from '../api/serverApi';
 
 export default function SantaPage() {
     const [info, setInfo] = React.useState(null);
@@ -17,12 +18,9 @@ export default function SantaPage() {
     const [show, setShow] = React.useState(false);
     const navigate = useNavigate();
 
-    var myStorage = window.localStorage;
-    const token = myStorage.getItem("token");
-
     useEffect(() => {
         async function fetchGift() {
-            const resp = await getSanta(token);
+            const resp = await getSanta();
 
             if (resp == null) {
                 navigate("/");
@@ -49,8 +47,9 @@ export default function SantaPage() {
                     <h1>Ты даришь подарок:</h1>
                     {!show ? 
                         <Button onClicked={
-                            () => {
+                            (callback) => {
                                 setShow(true);
+                                callback(true);
                             }
                         }>Показать</Button> :
                         <div>
@@ -62,8 +61,9 @@ export default function SantaPage() {
                                 Что не желает получить: {info.unwish}
                             </h2>
                             <Button onClicked={
-                                () => {
+                                (callback) => {
                                     setShow(false);
+                                    callback(true);
                                 }
                             }>Скрыть</Button>
                         </div>
@@ -72,16 +72,21 @@ export default function SantaPage() {
                     {
                         status != 4 ?
                         <Button onClicked={
-                            () => {
-                                if (setStatus(token, status+1) != null) {
+                            (callback) => {
+                                if (setStatus(status+1) != null) {
                                     setCurrentStatus(status+1);
+                                    callback(true);
+                                }
+                                else {
+                                    callback(false);
                                 }
                             }
                         }>Сменить статус подарка на: {GetGiftStatusMinimalName(status+1)}</Button> : <h3>Ура! Подарок готов</h3>
                     }
                     <Button onClicked={
-                            () => {
+                            (callback) => {
                                 navigate("/");
+                                callback(true);
                             }
                     }>Назад</Button>
                 </div>
@@ -90,41 +95,3 @@ export default function SantaPage() {
     );
 }
 
-async function getSanta(token) {
-  return await makeAuthorizedGETRequest("/api/gifting/get", token);
-}
-
-async function setStatus(token, status) {
-  return await makeAuthorizedGETRequest("/api/gifting/setStatus?status="+status, token);
-}
-
-async function makeAuthorizedGETRequest(url, token) {
-  try {
-    var resp = await fetch(url, {
-      method: "GET",
-      //mode: "no-cors",
-      cache: "no-cache",
-      credentials: "same-origin",
-      headers: {
-        "Authorization": token,
-        "Content-Type": "application/json",
-      }
-    });
-
-    if (resp.status == 200) {
-        try {
-            return await resp.json();
-        }
-        catch {
-
-        }
-        return true;
-    }
-
-    return null;
-  }
-  catch(ex) {
-    console.error(ex);
-    return null;
-  }
-}

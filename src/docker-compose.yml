@@ -26,10 +26,9 @@ services:
       - ./certbot/www:/var/www/certbot            # Certbot HTTP challenge
       - ./certbot/conf:/etc/letsencrypt           # SSL certificates
     restart: unless-stopped
-  certbot:
-    image: certbot/certbot:latest
-    volumes:
-      - ./certbot/conf:/etc/letsencrypt
-      - ./certbot/www:/var/www/certbot
-    command: certonly --webroot -w /var/www/certbot --force-renewal --email arsenijromanov516@gmail.com --agree-tos -d santus.arfind.site
-    restart: unless-stopped
+  #certbot:
+  #  image: certbot/certbot:latest
+  #  volumes:
+  #    - ./certbot/conf:/etc/letsencrypt
+  #    - ./certbot/www:/var/www/certbot
+  #  command: certonly --webroot -w /var/www/certbot --force-renewal --email arsenijromanov516@gmail.com --agree-tos -d santus.arfind.site

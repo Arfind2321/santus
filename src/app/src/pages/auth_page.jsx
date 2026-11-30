@@ -15,12 +15,17 @@ function AuthPage() {
             <h3>Введите свой токен</h3>
             <input onChange={e => setToken(e.target.value)}></input>
             <Button onClicked={
-                () => {
+                (callback) => {
                     if (token != null) {
-                        var myStorage = window.localStorage;
-                        myStorage.setItem("token", token);
-                        navigate("/");
+                      var myStorage = window.localStorage;
+                      myStorage.setItem("token", token);
+                      navigate("/");
+                      callback(true);
                     }
+                    else {
+                      callback(false);
+                    }
+                    
                 }
             }>Вход</Button>
             <h3>Нет токена?</h3>

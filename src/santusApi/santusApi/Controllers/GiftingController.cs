@@ -41,10 +41,13 @@ namespace santusApi.Controllers
                     await uploadedFile.CopyToAsync(fileStream);
                 }
 
-                return Ok();
+                return Ok(new
+                {
+                    ok = true
+                });
             }
 
-            return RedirectToAction("Index");
+            return BadRequest();
         }
 
 
@@ -76,7 +79,7 @@ namespace santusApi.Controllers
                 return BadRequest();
             }
 
-            return Ok("ok");
+            return Ok();
         }
 
         [HttpGet("setStatus")]

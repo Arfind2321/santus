@@ -68,5 +68,30 @@ namespace santusApi.Controllers
                 started = ok
             });
         }
+
+        [HttpGet("stop")]
+        public async Task<IActionResult> StopGame()
+        {
+            UserModel? user = _userService.GetUserById(User.FindFirst("id").Value);
+
+            if (user == null) return Unauthorized();
+
+            if (user.Id != 1) return Forbid();
+
+            GameStatus game = await _settings.LoadDataAsync();
+
+            if (!game.HasStarted) return BadRequest(":|");
+
+            await _giftingService.Clear();
+
+            game.HasStarted = false;
+
+            await _settings.SaveDataAsync(game);
+
+            return Ok(new
+            {
+                started = false
+            });
+        }
     }
 }

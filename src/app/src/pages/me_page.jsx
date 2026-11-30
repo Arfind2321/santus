@@ -5,6 +5,7 @@ import React, { useEffect } from 'react';
 import CircularLoader from '../base/circularLoader';
 import CircularAvatar from '../base/circularAvatar';
 import "./me_page.css";
+import { getMe, InvokeStringError, setMe, uploadAvatar } from '../api/serverApi';
 
 export default function MePage() {
     const [id, sid] = React.useState('');
@@ -15,14 +16,13 @@ export default function MePage() {
 
     const [loaded, setLoaded] = React.useState(false);
 
-    const navigate = useNavigate();
-
     var myStorage = window.localStorage;
-    const token = myStorage.getItem("token");
+
+    const navigate = useNavigate();
 
     useEffect(() => {
         async function fetchProfile() {
-            const resp = await me(token);
+            const resp = await getMe();
 
             if (resp == null) {
                 navigate("/auth");
@@ -67,18 +67,20 @@ export default function MePage() {
                 <h3>Что не хотите получить</h3>
                 <input placeholder='Что не хотите получить ( можно будет изменить )' onChange={e => suw(e.target.value)} value={unwish}></input>
                 <Button onClicked={
-                    async () => {
+                    async (callback) => {
                         var input = document.querySelector('input[type="file"]')
 
                         if (input.files[0] != null) {
-                            const resp = await uploadAvatar(token, input.files[0])
+                            const resp = await uploadAvatar(input.files[0])
 
-                            if (resp != true) {
-                                return;
+                            if (resp["ok"] != true) {
+                              InvokeStringError("Не удалось изменить аватарку. Она весит <10МБ?");
+                              callback(false);
+                              return;
                             }
                         }
 
-                        const resp = await setMe(token, JSON.stringify({
+                        const resp = await setMe(JSON.stringify({
                             name: name,
                             surName: surname,
                             wish: wish,
@@ -86,7 +88,12 @@ export default function MePage() {
                         }));
 
                         if (resp != null) {
-                            navigate("/");
+                          navigate("/");
+                          callback(true);
+                        }
+                        else {
+                          InvokeStringError("Не удалось изменить профиль");
+                          callback(false);
                         }
                     }
                 } >Применить</Button>
@@ -94,92 +101,4 @@ export default function MePage() {
         </Panel>
         </div>
     );
-}
-
-
-async function me(token) {
-  return await makeAuthorizedGETRequest("/api/gifting/getMe", token);
-}
-
-async function setMe(token, body) {
-  return await makeAuthorizedPOSTRequest("/api/gifting/setMe", token, body);
-}
-
-async function uploadAvatar(token, file) {
-  try {
-    var data = new FormData()
-    data.append('uploadedFile', file)
-
-    var resp = await fetch("/api/gifting/uploadAvatar", {
-      method: "POST",
-      //mode: "no-cors",
-      cache: "no-cache",
-      credentials: "same-origin",
-      headers: {
-        "Authorization": token
-      },
-      body: data
-    });
-
-    if (resp.status == 200) {
-        return true;
-    }
-
-    return false;
-  }
-  catch(ex) {
-    console.error(ex);
-    return false;
-  }
-}
-
-async function makeAuthorizedPOSTRequest(url, token, body) {
-  try {
-    var resp = await fetch(url, {
-      method: "POST",
-      //mode: "no-cors",
-      cache: "no-cache",
-      credentials: "same-origin",
-      headers: {
-        "Authorization": token,
-        "Content-Type": "application/json",
-      },
-      body: body
-    });
-
-    if (resp.status == 200) {
-        return await resp.json();
-    }
-
-    return {};
-  }
-  catch(ex) {
-    console.error(ex);
-    return {};
-  }
-}
-
-async function makeAuthorizedGETRequest(url, token) {
-  try {
-    var resp = await fetch(url, {
-      method: "GET",
-      //mode: "no-cors",
-      cache: "no-cache",
-      credentials: "same-origin",
-      headers: {
-        "Authorization": token,
-        "Content-Type": "application/json",
-      }
-    });
-
-    if (resp.status == 200) {
-        return await resp.json();
-    }
-
-    return {};
-  }
-  catch(ex) {
-    console.error(ex);
-    return {};
-  }
 }

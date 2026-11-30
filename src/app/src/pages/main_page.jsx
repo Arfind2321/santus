@@ -7,23 +7,21 @@ import Game from '../models/game';
 import CircularAvatar from '../base/circularAvatar';
 import Button from '../base/button';
 import CircularLoader from '../base/circularLoader';
+import { getGame, getMe, makeAuthorizedGETRequest } from '../api/serverApi';
 
 export default function MainPage() {
-    const [loading, setLoading] = React.useState(true);
     const [user, setUser] = React.useState(null);
     const [game, setGame] = React.useState(null);
     const [players, setPlayers] = React.useState(null);
     const navigate = useNavigate();
 
     var myStorage = window.localStorage;
-    const token = myStorage.getItem("token");
 
     useEffect(() => {
         async function fetchProfile() {
-            const resp = await me(token);
+            const resp = await getMe();
 
             if (resp == null) {
-                console.log(1);
                 navigate("/auth");
                 myStorage.removeItem("token")
                 return;
@@ -33,7 +31,7 @@ export default function MainPage() {
         }
 
         async function fetchGame() {
-            const resp = await getGame(token);
+            const resp = await getGame();
 
             if (resp == null) {
                 navigate("/auth");
@@ -44,7 +42,9 @@ export default function MainPage() {
             setPlayers(resp["players"].map(person => 
             <li>
                 <div className='player-part'>
-                    <CircularAvatar userid={person.id}></CircularAvatar>
+                    <div className='player-part-avatar'>
+                        <CircularAvatar userid={person.id}></CircularAvatar>
+                    </div>
                     <h2>{person.name} {person.surName}</h2>
                 </div>
             </li>));
@@ -77,14 +77,16 @@ export default function MainPage() {
                                 <h2>{user.name} {user.surName}</h2>
                             </div>
                             <Button onClicked={
-                                    () => {
+                                    (callback) => {
                                         navigate("/me");
+                                        callback(true);
                                     }
                             }>Изменить</Button>
                             <Button onClicked={
-                                    () => {
+                                    (callback) => {
                                         myStorage.removeItem("token");
                                         navigate("/auth");
+                                        callback(true);
                                     }
                             }>Выйти</Button>
                         </div>
@@ -98,15 +100,40 @@ export default function MainPage() {
                                     <div>
                                         <h1>Игра началась!</h1>
                                         <Button onClicked={
-                                            () => {
+                                            (callback) => {
                                                 navigate("/santa");
+                                                callback(true);
                                             }
                                         }>Я дарю</Button>
                                         <Button onClicked={
-                                            () => {
+                                            (callback) => {
                                                 navigate("/gift");
+                                                callback(true);
                                             }
                                         }>Мне подарят</Button>
+                                        {
+                                        user.id == 1 || user.id == 2 ?  
+                                            <Button onClicked={
+                                                async (callback) =>  {
+                                                    navigate("/gifts");
+                                                    callback(true);
+                                                }
+                                            }>Показать информацию о сантах</Button> :
+                                            ""
+                                        }
+                                        {
+                                        user.id == 1 ?  
+                                            <Button onClicked={
+                                                async (callback) =>  {
+                                                    if (await makeAuthorizedGETRequest("/api/game/stop")) {
+                                                        window.location.reload();
+                                                        callback(true);
+                                                    }
+                                                    callback(false);
+                                                }
+                                            }>Отменить игру</Button> :
+                                            ""
+                                        }
                                     </div>
                                 ) :
                                 (
@@ -115,10 +142,12 @@ export default function MainPage() {
                                        {
                                         user.id == 1 ?  
                                             <Button onClicked={
-                                                async () =>  {
-                                                    if (await makeAuthorizedGETRequest("/api/game/start", token)) {
+                                                async (callback) =>  {
+                                                    if (await makeAuthorizedGETRequest("/api/game/start")) {
                                                         window.location.reload();
+                                                        callback(true);
                                                     }
+                                                    callback(false);
                                                 }
                                             }>Начать игру</Button> :
                                             ""
@@ -140,41 +169,5 @@ export default function MainPage() {
     );
 }
 
-async function me(token) {
-  return await makeAuthorizedGETRequest("/api/gifting/getMe", token);
-}
 
-async function getGame(token) {
-  return await makeAuthorizedGETRequest("/api/game/get", token);
-}
 
-async function makeAuthorizedGETRequest(url, token) {
-  try {
-    var resp = await fetch(url, {
-      method: "GET",
-      //mode: "no-cors",
-      cache: "no-cache",
-      credentials: "same-origin",
-      headers: {
-        "Authorization": token,
-        "Content-Type": "application/json",
-      }
-    });
-
-    if (resp.status == 200) {
-        try {
-            return await resp.json();
-        }
-        catch {
-
-        }
-        return true;
-    }
-
-    return null;
-  }
-  catch(ex) {
-    console.error(ex);
-    return null;
-  }
-}

@@ -63,6 +63,16 @@ namespace santusApi.Service
             }
         }
 
+        public async Task Clear()
+        {
+            foreach (var item in _applicationDbContext.Gifts)
+            {
+                _applicationDbContext.Gifts.Remove(item);
+            }
+
+            await _applicationDbContext.SaveChangesAsync();
+        }
+
         public bool IsGiftOwner(UserModel user, GiftingInfo info)
         {
             return user.Id == info.From;
@@ -82,5 +92,7 @@ namespace santusApi.Service
         {
             return _applicationDbContext.Gifts.FirstOrDefault(x => x.Id == id);
         }
+
+        public List<GiftingInfo> GetGiftings() => _applicationDbContext.Gifts.ToList();
     }
 }

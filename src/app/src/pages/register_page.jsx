@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 import Button from '../base/button';
 import Panel from '../base/panel';
 import React from 'react';
+import { register } from '../api/serverApi';
 
 export default function RegisterPage() {
   const [name, sn] = React.useState('');
@@ -25,7 +26,7 @@ export default function RegisterPage() {
                   <input placeholder='Что хотите получить ( можно будет изменить )' onChange={e => sw(e.target.value)}></input>
                   <input placeholder='Что не хотите получить ( можно будет изменить )' onChange={e => suw(e.target.value)}></input>
                   <Button onClicked={
-                    async () => {
+                    async (callback) => {
                       var token = (await register(name, surname, wish, unwish))["token"];
 
                       setToken(token);
@@ -33,6 +34,10 @@ export default function RegisterPage() {
                       if (token != null) {
                         var myStorage = window.localStorage;
                         myStorage.setItem("token", token);
+                        callback(true);
+                      }
+                      else {
+                        callback(false);
                       }
                     }
                   } >Регистрация</Button>
@@ -46,7 +51,7 @@ export default function RegisterPage() {
                   <h2>Сохраните свой токен, чтобы снова войти в аккаунт</h2>
                   <textarea contentEditable="false" id='tokenArea'>{token}</textarea>
                   <Button onClicked={
-                    () => {
+                    (callback) => {
                       var textArea = document.getElementById("tokenArea");
 
                       textArea.focus();
@@ -56,11 +61,13 @@ export default function RegisterPage() {
                         var successful = document.execCommand('copy');
                         var msg = successful ? 'successful' : 'unsuccessful';
                         console.log('Fallback: Copying text command was ' + msg);
+                        callback(true);
                       } catch (err) {
                         console.error('Fallback: Oops, unable to copy', err);
+                        callback(false);
                       }
                     }
-                  }>Нажмите, чтобы сохранить токен</Button>
+                  }>Нажмите, чтобы скопировать токен</Button>
                   <Link to="/auth">Войти</Link>
                 </div>
               )
@@ -70,29 +77,4 @@ export default function RegisterPage() {
       </Panel>
     </div>
   );
-}
-
-async function register(name, surname, wish, unwish) {
-  try {
-    var response = await fetch("/api/me/create", {
-      method: "POST",
-      //mode: "no-cors",
-      cache: "no-cache",
-      credentials: "same-origin",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        name: name,
-        surName: surname,
-        wish: wish,
-        unwish: unwish
-      })
-    });
-    return await response.json();
-  }
-  catch(ex) {
-    console.error(ex);
-    return {"token":null};
-  }
 }

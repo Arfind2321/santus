@@ -6,7 +6,38 @@ import Logo from './logo';
 function App() {
   return (
     <div className="App">
-      <div className='snow'></div>
+      <div class="snow-stage" aria-hidden="true">
+        <span class="flake"></span>
+        <span class="flake"></span>
+        <span class="flake"></span>
+        <span class="flake"></span>
+        <span class="flake"></span>
+        <span class="flake"></span>
+        <span class="flake"></span>
+        <span class="flake"></span>
+        <span class="flake"></span>
+        <span class="flake"></span>
+        <span class="flake"></span>
+        <span class="flake"></span>
+        <span class="flake"></span>
+        <span class="flake"></span>
+        <span class="flake"></span>
+        <span class="flake"></span>
+        <span class="flake"></span>
+        <span class="flake"></span>
+        <span class="flake"></span>
+        <span class="flake"></span>
+        <span class="flake"></span>
+        <span class="flake"></span>
+        <span class="flake"></span>
+        <span class="flake"></span>
+        <span class="flake"></span>
+        <span class="flake"></span>
+        <span class="flake"></span>
+        <span class="flake"></span>
+        <span class="flake"></span>
+        <span class="flake"></span>
+      </div>
       <div className="outLet">
         <Outlet ></Outlet>
       </div>
