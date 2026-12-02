@@ -158,10 +158,12 @@ export default function MainPage() {
                         </div>
                     </Panel>
                     <Panel>
-                        <h1>Участники:</h1>
-                        <ul>
-                            {players}
-                        </ul>
+                        <h1>Участников {players.length}:</h1>
+                        <nav>
+                            <ul>
+                                {players}
+                            </ul>
+                        </nav>
                     </Panel>
                 </div>
             </Panel>

@@ -23,10 +23,20 @@
   flex-direction: row;
 }
 
-@media screen and ( max-width: 500px ) { 
-  .main-page { flex-direction: column; }
+nav ul {
+  max-height: 70vh;
 }
 
+nav ul{
+  overflow:hidden; overflow-y:scroll;
+}
+
+@media screen and ( max-width: 500px ) { 
+  .main-page {
+    flex-direction: column;
+    max-height: none;
+  }
+}
 .player-part {
     display: flex;
     margin: 5px;

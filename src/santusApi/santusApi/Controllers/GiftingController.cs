@@ -79,7 +79,10 @@ namespace santusApi.Controllers
                 return BadRequest();
             }
 
-            return Ok();
+            return Ok(new
+            {
+                ok = true
+            });
         }
 
         [HttpGet("setStatus")]
@@ -105,7 +108,10 @@ namespace santusApi.Controllers
                 return BadRequest();
             }
 
-            return Ok();
+            return Ok(new
+            {
+                ok = true
+            });
         }
 
         [HttpGet("get")]

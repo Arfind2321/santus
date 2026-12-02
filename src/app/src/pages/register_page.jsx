@@ -21,10 +21,10 @@ export default function RegisterPage() {
               (
                 <div>
                   <h1>Создать аккаунт</h1>
-                  <input placeholder='Имя' onChange={e => sn(e.target.value.replace(" ", "_"))}></input>
-                  <input placeholder='Фамилия' onChange={e => ssn(e.target.value.replace(" ", "_"))}></input>
-                  <input placeholder='Что хотите получить ( можно будет изменить )' onChange={e => sw(e.target.value)}></input>
-                  <input placeholder='Что не хотите получить ( можно будет изменить )' onChange={e => suw(e.target.value)}></input>
+                  <input placeholder='Имя' onChange={e => sn(e.target.value.trim().replace(" ", "_"))}></input>
+                  <input placeholder='Фамилия' onChange={e => ssn(e.target.value.trim().replace(" ", "_"))}></input>
+                  <input placeholder='Что хотите получить ( можно будет изменить )' onChange={e => sw(e.target.value.trim())}></input>
+                  <input placeholder='Что не хотите получить ( можно будет изменить )' onChange={e => suw(e.target.value.trim())}></input>
                   <Button onClicked={
                     async (callback) => {
                       var token = (await register(name, surname, wish, unwish))["token"];
