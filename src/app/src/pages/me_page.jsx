@@ -63,9 +63,9 @@ export default function MePage() {
                  <h3>Фамилия</h3>
                 <input placeholder='Фамилия' onChange={e => ssn(e.target.value.trim().replace(" ", "_"))} value={surname}></input>
                 <h3>Что хотите получить</h3>
-                <input placeholder='Что хотите получить ( можно будет изменить )' onChange={e => sw(e.target.value.trim())} value={wish}></input>
+                <input placeholder='Что хотите получить ( можно будет изменить )' onChange={e => sw(e.target.value)} value={wish}></input>
                 <h3>Что не хотите получить</h3>
-                <input placeholder='Что не хотите получить ( можно будет изменить )' onChange={e => suw(e.target.value.trim())} value={unwish}></input>
+                <input placeholder='Что не хотите получить ( можно будет изменить )' onChange={e => suw(e.target.value)} value={unwish}></input>
                 <Button onClicked={
                     async (callback) => {
                         var input = document.querySelector('input[type="file"]')
