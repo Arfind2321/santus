@@ -360,6 +360,9 @@ FodyWeavers.xsd
 .DS_Store
 .DS_Store?
 
+/src/certbot/conf/**
+/src/certbot/www/**
+
 app.db
 /src/santusApi-db/settings.json
 /src/santusApi-db
