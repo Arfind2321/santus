@@ -1,5 +1,10 @@
 server {
-    listen 80;
+    listen 443 ssl;
+
+    server_name santus.arfind.site;
+
+    ssl_certificate /etc/letsencrypt/live/santus.arfind.site/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/santus.arfind.site/privkey.pem;
 
     large_client_header_buffers 4 100k;
     client_max_body_size 10M;
@@ -39,4 +44,17 @@ server {
 
         proxy_set_header X-Forwarded-Port  $server_port;
      }
+}
+
+server {
+    listen 80;
+    server_name santus.arfind.site;
+
+    location ~ /.well-known/acme-challenge/ {
+        root /var/www/certbot;
+    }
+
+    location / {
+        return 301 https://$host$request_uri;
+    }
 }
