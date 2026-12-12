@@ -7,15 +7,20 @@ using santusApi.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-
 builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
+
 builder.Services.AddOpenApi();
 
 builder.Services.AddDbContext<ApplicationDbContext>(o =>
 {
-    o.UseSqlite("Data Source=/db/app.db");
+    if (builder.Environment.IsDevelopment())
+    {
+        o.UseSqlite("Data Source=../../santusApi-db/app.db");
+    }
+    else
+    {
+        o.UseSqlite("Data Source=/db/app.db");
+    }
 });
 
 builder.Services.AddScoped<GiftingService>();
@@ -36,5 +41,11 @@ app.UseHttpsRedirection();
 app.UseAuthorization();
 
 app.MapControllers();
+
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    await db.Database.MigrateAsync();
+}
 
 app.Run();

@@ -59,7 +59,8 @@ namespace santusApi.Service
             }
         }
 
-        public List<MinimalUserModel> GetMinimalUsers() => _applicationDbContext.Users.Select(x => new MinimalUserModel() { Id = x.Id, Name = x.Name, SurName = x.SurName}).ToList();
+        public List<MinimalUserModel> GetMinimalUsers() => _applicationDbContext.Users.Select(x => new MinimalUserModel() { Id = x.Id, Name = x.Name, SurName = x.SurName, AdminLevel = x.AdminLevel }).ToList();
+        public MinimalUserModel? GetMinimalUserById(string id) => _applicationDbContext.Users.Where(x => x.Id == int.Parse(id)).Select(x => new MinimalUserModel() { Id = x.Id, Name = x.Name, SurName = x.SurName, AdminLevel = x.AdminLevel }).FirstOrDefault();
         public UserModel? GetUserById(string id) => GetUserById(int.Parse(id));
         public UserModel? GetUserById(int id)
         {

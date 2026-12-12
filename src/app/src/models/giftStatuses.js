@@ -10,6 +10,8 @@ export function GetGiftStatusName(status) {
             return "Санта ждёт, пока приедет твой подарок и собрает его";
         case 4:
             return "Подарок готов к вручению";
+        case 5:
+            return "Вам подарили ваш подарок";
         default:
             return "???";
     }
@@ -27,6 +29,8 @@ export function GetGiftStatusMinimalName(status) {
             return "Ожидание и сборка подарка";
         case 4:
             return "Подарок готов";
+        case 5:
+            return "Подарок выдан";
         default:
             return "???";
     }

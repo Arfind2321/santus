@@ -14,11 +14,13 @@ namespace santusApi.Controllers
         private readonly SettingsService _settings;
         private readonly UserService _userService;
         private readonly GiftingService _giftingService;
-        public GameController(SettingsService settings, UserService userService, GiftingService giftingService)
+        private readonly ApplicationDbContext _applicationDbContext;
+        public GameController(SettingsService settings, UserService userService, GiftingService giftingService, ApplicationDbContext applicationDbContext)
         {
             _settings = settings;
             _userService = userService;
             _giftingService = giftingService;
+            _applicationDbContext = applicationDbContext;
         }
 
         [HttpGet("get")]
@@ -76,7 +78,7 @@ namespace santusApi.Controllers
 
             if (user == null) return Unauthorized();
 
-            if (user.Id != 1) return BadRequest();
+            if (user.AdminLevel != AdminLevel.Full) return BadRequest();
 
             GameStatus game = await _settings.LoadDataAsync();
 
@@ -91,6 +93,29 @@ namespace santusApi.Controllers
             return Ok(new
             {
                 started = false
+            });
+        }
+        [HttpGet("removePlayer")]
+        public async Task<IActionResult> RemovePlayer([FromQuery]string id)
+        {
+            UserModel? user = _userService.GetUserById(User.FindFirst("id").Value);
+
+            if (user == null) return Unauthorized();
+
+            if (user.AdminLevel != AdminLevel.Full) return BadRequest();
+
+            UserModel? target = _userService.GetUserById(id);
+
+            if (target == null) return NotFound();
+
+            _applicationDbContext.Users.Remove(target);
+            _applicationDbContext.Gifts.Remove(_applicationDbContext.Gifts.Where(x => x.From == target.Id).First());
+            _applicationDbContext.Gifts.Remove(_applicationDbContext.Gifts.Where(x => x.To == target.Id).First());
+            await _applicationDbContext.SaveChangesAsync();
+
+            return Ok(new
+            {
+                ok = true
             });
         }
     }

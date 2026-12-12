@@ -18,6 +18,14 @@
     transition: background-color 0.2s ease-out;
 }
 
+.compressedButton {
+    margin: 10px;
+    margin-left: 20px;
+    margin-right: 20px;
+    height: 40px;
+    width: 50px;
+}
+
 .submitbtn:hover {
     background-color: #a2a2a2;
 }

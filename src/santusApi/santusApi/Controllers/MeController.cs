@@ -12,10 +12,12 @@ namespace santusApi.Controllers
     {
         private readonly SettingsService _settings;
         private readonly UserService _userService;
-        public MeController(SettingsService settings, UserService userService)
+        private readonly ApplicationDbContext _applicationDbContext;
+        public MeController(SettingsService settings, UserService userService, ApplicationDbContext applicationDbContext)
         {
             _settings = settings;
             _userService = userService;
+            _applicationDbContext = applicationDbContext;
         }
 
         [HttpPost("create")]
@@ -26,6 +28,13 @@ namespace santusApi.Controllers
             if (you == null)
             {
                 return BadRequest(":(");
+            }
+
+            // Делаем первого участника главным администратором
+            if (you.Id == 1)
+            {
+                you.AdminLevel = AdminLevel.Full;
+                await _applicationDbContext.SaveChangesAsync();
             }
 
             return Ok(new

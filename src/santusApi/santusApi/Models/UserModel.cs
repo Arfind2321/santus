@@ -8,6 +8,7 @@
         public string SurName { get; set; } = string.Empty;
         public string Wish {  get; set; } = string.Empty;
         public string UnWish { get; set; } = string.Empty;
+        public AdminLevel AdminLevel { get; set; } = AdminLevel.None;
 
         public string GetFullName()
         {

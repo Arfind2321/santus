@@ -7,7 +7,26 @@ import Game from '../models/game';
 import CircularAvatar from '../base/circularAvatar';
 import Button from '../base/button';
 import CircularLoader from '../base/circularLoader';
-import { getGame, getMe, makeAuthorizedGETRequest } from '../api/serverApi';
+import { getGame, getMe, makeAuthorizedGETRequest, removePlayer, setAdmin } from '../api/serverApi';
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+function getCrown(user) {
+    return user.adminLevel != 0 ? (user.adminLevel == 1 ? <img className='svg-element' src="crown-silver.svg"/> : <img className='svg-element' src="crown-gold.svg"/>) : "";
+}
+
+function getIsAdminCrown(user) {
+    return user.adminLevel != 0 ? <img className='svg-element' src="crown-silver.svg"/> : <img className='svg-element' src="crown-red.svg"/>;
+}
+
+function callConfirmationDialog(body, okAction, cancelAction) {
+    if (window.confirm(body)) {
+        okAction();
+    }
+    else {
+        cancelAction();
+    }
+}
 
 export default function MainPage() {
     const [user, setUser] = React.useState(null);
@@ -27,7 +46,7 @@ export default function MainPage() {
                 return;
             }
             
-            setUser(new User(resp["id"], resp["name"], resp["wish"], resp["unwish"]));
+            setUser(new User(resp["id"], resp["name"], resp["wish"], resp["unwish"], resp["adminLevel"]));
         }
 
         async function fetchGame() {
@@ -45,7 +64,36 @@ export default function MainPage() {
                     <div className='player-part-avatar'>
                         <CircularAvatar userid={person.id}></CircularAvatar>
                     </div>
-                    <h2>{person.name} {person.surName}</h2>
+                    <h2>{person.name} {person.surName} {getCrown(person)}</h2>
+                    {
+                        user.adminLevel != 0 && person.id != user.id && person.adminLevel != 2 ?
+                        <div>
+                            <Button className="compressedButton" onClicked={
+                                (callback) => {
+                                    callConfirmationDialog("Вы точно хотите его удалить?", () => {
+                                        if (removePlayer(person.id)) {
+                                            setGame(null);
+                                            callback(true);
+                                        }
+                                        else {
+                                            callback(false);
+                                        }
+                                    }, () => callback(false));
+                                }
+                            }>X</Button>
+                            {
+                                user.adminLevel == 2 ? 
+                                <img className='svg-element' src={person.adminLevel == 0 ? "crown-red.svg" : "crown-silver.svg"} onClick={
+                                    async () => {
+                                        if (setAdmin(person.id, person.adminLevel == 0)) {
+                                            await sleep(300);
+                                            setGame(null);
+                                        }
+                                    }
+                                }></img> : ""
+                            }
+                        </div> : ""
+                    }
                 </div>
             </li>));
 
@@ -55,9 +103,10 @@ export default function MainPage() {
         if (user == null) {
             fetchProfile();
         }
-        
-        if (game == null) {
-            fetchGame();
+        else {
+            if (game == null) {
+                fetchGame();
+            }
         }
     });
 
@@ -71,7 +120,7 @@ export default function MainPage() {
                 <div className='main-page'>
                     <Panel>
                         <div className='me-part'>
-                            <h1>Это вы</h1>
+                            <h1>Это вы {getCrown(user)}</h1>
                             <div className='me-part-1'>
                                 <CircularAvatar userid={user.id} ></CircularAvatar>
                                 <h2>{user.name} {user.surName}</h2>
@@ -112,24 +161,37 @@ export default function MainPage() {
                                             }
                                         }>Мне подарят</Button>
                                         {
-                                        user.id == 1 || user.id == 11 ?  
-                                            <Button onClicked={
-                                                async (callback) =>  {
-                                                    navigate("/gifts");
-                                                    callback(true);
-                                                }
-                                            }>Показать информацию о сантах</Button> :
-                                            ""
-                                        }
-                                        {
-                                        user.id == 1 ?  
-                                            <Button onClicked={
-                                                async (callback) =>  {
-                                                    if (await makeAuthorizedGETRequest("/api/game/stop")) {
-                                                        window.location.reload();
+                                        user.adminLevel != null && user.adminLevel != 0 ?  
+                                            <div>
+                                                <Button onClicked={
+                                                    async (callback) =>  {
+                                                        navigate("/gifts");
                                                         callback(true);
                                                     }
-                                                    callback(false);
+                                                }>Показать информацию о сантах</Button> 
+                                                <Button onClicked={
+                                                    async (callback) =>  {
+                                                        navigate("/manualGifing");
+                                                        callback(true);
+                                                    }
+                                                }>Ручная выдача</Button> 
+                                            </div>:
+                                            ""
+                                            
+                                        }
+                                        {
+                                        user.adminLevel == 2 ?  
+                                            <Button onClicked={
+                                                (callback) => {
+                                                    callConfirmationDialog("Вы точно хотите отменить игру?", async () => {
+                                                        if (await makeAuthorizedGETRequest("/api/game/stop")) {
+                                                            window.location.reload();
+                                                            callback(true);
+                                                        }
+                                                        else {
+                                                            callback(false);
+                                                        }
+                                                    }, () => callback(false));
                                                 }
                                             }>Отменить игру</Button> :
                                             ""
@@ -140,14 +202,18 @@ export default function MainPage() {
                                     <div>
                                        <h1>Игра пока что не началась</h1>
                                        {
-                                        user.id == 1 ?  
+                                        user.adminLevel == 2 ?  
                                             <Button onClicked={
-                                                async (callback) =>  {
-                                                    if (await makeAuthorizedGETRequest("/api/game/start")) {
-                                                        window.location.reload();
-                                                        callback(true);
-                                                    }
-                                                    callback(false);
+                                                (callback) => {
+                                                    callConfirmationDialog("Вы точно хотите начать игру?", async () => {
+                                                        if (await makeAuthorizedGETRequest("/api/game/start")) {
+                                                            window.location.reload();
+                                                            callback(true);
+                                                        }
+                                                        else {
+                                                            callback(false);
+                                                        }
+                                                    }, () => callback(false));
                                                 }
                                             }>Начать игру</Button> :
                                             ""
@@ -158,6 +224,10 @@ export default function MainPage() {
                         </div>
                     </Panel>
                     <Panel>
+                        {
+                            user.adminLevel == 2 ? 
+                            <h5>Нажмите на корону, чтобы назначить администратором</h5> : ""
+                        }
                         <h1>Участников {players.length}:</h1>
                         <nav>
                             <ul>

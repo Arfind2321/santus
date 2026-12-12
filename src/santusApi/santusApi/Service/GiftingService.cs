@@ -63,6 +63,43 @@ namespace santusApi.Service
             }
         }
 
+        public async Task<bool> Gift(GiftingInfo info)
+        {
+            try
+            {
+                info.Status = GiftStatus.Gifted;
+
+                await _applicationDbContext.SaveChangesAsync();
+
+                return true;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex.ToString());
+
+                return false;
+            }
+        }
+
+        public async Task<bool> SetNote(GiftingInfo info, SetNoteRequest noteRequest)
+        {
+            try
+            {
+                info.Note = noteRequest.Note;
+                info.AnnonceNote = noteRequest.AnnonceNote;
+
+                await _applicationDbContext.SaveChangesAsync();
+
+                return true;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex.ToString());
+
+                return false;
+            }
+        }
+
         public async Task Clear()
         {
             foreach (var item in _applicationDbContext.Gifts)
@@ -86,6 +123,11 @@ namespace santusApi.Service
         public GiftingInfo? GetGiftingByWanted(UserModel user)
         {
             return _applicationDbContext.Gifts.FirstOrDefault(x => x.To == user.Id);
+        }
+
+        public GiftingInfo? GetGiftingById(string uid)
+        {
+            return _applicationDbContext.Gifts.FirstOrDefault(x => x.uId == uid);
         }
 
         public GiftingInfo? GetGiftingById(int id)

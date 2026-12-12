@@ -1,4 +1,4 @@
-import './gift_page.css';
+import './gifts_page.css';
 import React, { useEffect } from 'react';
 import Panel from '../base/panel';
 import User from '../models/user'
@@ -11,7 +11,7 @@ import { getGifts } from '../api/serverApi';
 import { GetGiftStatusMinimalName } from '../models/giftStatuses';
 
 export default function GiftsPage() {
-    const [status, setStatus] = React.useState(null);
+    const [show, setShow] = React.useState(false);
     const [gifts, setGifts] = React.useState(null);
     const navigate = useNavigate();
 
@@ -46,11 +46,30 @@ export default function GiftsPage() {
     return (
         <div>
             <Panel>
-                <div className='gift-part'>
+                <div className='gifts-part'>
                     <h1>Информация о игроках</h1>
-                    <ul>
-                        {gifts}
-                    </ul>
+                    {
+                        !show ?
+                        <Button onClicked={
+                            (callback) => {
+                                setShow(true);
+                                callback(true);
+                            }
+                        }>Показать</Button> :
+                        <div>
+                            <nav>
+                                <ul>
+                                    {gifts}
+                                </ul>
+                            </nav>
+                            <Button onClicked={
+                                (callback) => {
+                                    setShow(false);
+                                    callback(true);
+                                }
+                            }>Скрыть</Button>
+                        </div>
+                    }
                     <Button onClicked={
                             (callback) => {
                                 navigate("/");

@@ -37,6 +37,7 @@ nav ul{
     max-height: none;
   }
 }
+
 .player-part {
     display: flex;
     margin: 5px;

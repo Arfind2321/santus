@@ -56,6 +56,13 @@ export async function setMe(body) {
   return await makeAuthorizedPOSTRequest("/api/gifting/setMe", body);
 }
 
+/**
+ * @returns {boolean}
+ */
+export async function setNote(body) {
+  return await makeAuthorizedPOSTRequest("/api/gifting/setNote", body);
+}
+
 export async function getGift() {
   return await makeAuthorizedGETRequest("/api/gifting/gift");
 }
@@ -72,6 +79,26 @@ export async function getGame() {
   return await makeAuthorizedGETRequest("/api/game/get");
 }
 
+export async function getUngiftedPlayers() {
+  return await makeAuthorizedGETRequest("/api/admin/getAllUngifted");
+}
+
+export async function giftByTargetID(id) {
+  return await makeAuthorizedGETRequest("/api/admin/giftByTargetID?id="+id);
+}
+
+export async function giftByUID(uid) {
+  return await makeAuthorizedGETRequest("/api/admin/giftByUID?uid="+uid);
+}
+
+export async function removePlayer(id) {
+  return await makeAuthorizedGETRequest("/api/game/removePlayer?id="+id);
+}
+
+export async function setAdmin(id, isAdmin) {
+  return await makeAuthorizedGETRequest("/api/admin/setAdmin?id="+id+"&isadmin="+isAdmin);
+}
+
 export async function getToken() {
     var myStorage = window.localStorage;
     return myStorage.getItem("token");
@@ -85,7 +112,7 @@ export async function uploadAvatar(file) {
         var data = new FormData()
         data.append('uploadedFile', file)
         var token = await getToken();
-        var resp = await fetch(!isProd ? "http://127.0.0.1/api/gifting/uploadAvatar" : "/api/gifting/uploadAvatar", {
+        var resp = await fetch(!isProd ? "http://localhost/api/gifting/uploadAvatar" : "/api/gifting/uploadAvatar", {
             method: "POST",
             //mode: "no-cors",
             cache: "no-cache",
@@ -112,7 +139,7 @@ export async function uploadAvatar(file) {
 export async function makeAuthorizedGETRequest(url) {
   try {
     var token = await getToken();
-    var resp = await fetch(!isProd ? "http://127.0.0.1"+url : url, {
+    var resp = await fetch(!isProd ? "http://localhost"+url : url, {
       method: "GET",
       //mode: "no-cors",
       cache: "no-cache",
@@ -145,7 +172,7 @@ export async function makeAuthorizedGETRequest(url) {
 export async function makeAuthorizedPOSTRequest(url, body) {
   try {
     var token = await getToken();
-    var resp = await fetch(!isProd ? "http://127.0.0.1"+url : url, {
+    var resp = await fetch(!isProd ? "http://localhost"+url : url, {
       method: "POST",
       //mode: "no-cors",
       cache: "no-cache",

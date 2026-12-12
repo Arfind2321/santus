@@ -11,7 +11,7 @@ namespace santusApi.Models
         public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
              : base(options)
         {
-            Database.EnsureCreated();
+            
         }
     }
 }

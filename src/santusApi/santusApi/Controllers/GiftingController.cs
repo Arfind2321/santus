@@ -60,6 +60,7 @@ namespace santusApi.Controllers
 
             return Ok(new
             {
+                adminLevel = user.AdminLevel,
                 id = user.Id,
                 name = $"{user.Name} {user.SurName}",
                 wish = user.Wish,
@@ -92,7 +93,7 @@ namespace santusApi.Controllers
 
             if (user == null) return Unauthorized();
 
-            if (status == GiftStatus.Unknown || status == GiftStatus.Known)
+            if (status == GiftStatus.Unknown || status == GiftStatus.Known || status == GiftStatus.Gifted)
             {
                 return BadRequest(":p");
             }
@@ -102,6 +103,30 @@ namespace santusApi.Controllers
             if (info == null) return NotFound();
 
             bool ok = await _giftingService.SetStatus(info, status);
+
+            if (!ok)
+            {
+                return BadRequest();
+            }
+
+            return Ok(new
+            {
+                ok = true
+            });
+        }
+
+        [HttpPost("setNote")]
+        public async Task<IActionResult> SetNote([FromBody] SetNoteRequest request)
+        {
+            UserModel? user = _userService.GetUserById(User.FindFirst("id").Value);
+
+            if (user == null) return Unauthorized();
+
+            GiftingInfo? info = _giftingService.GetGiftingByGifter(user);
+
+            if (info == null) return NotFound();
+
+            bool ok = await _giftingService.SetNote(info, request);
 
             if (!ok)
             {
@@ -132,15 +157,18 @@ namespace santusApi.Controllers
             if (info.Status == GiftStatus.Unknown)
             {
                 info.Status = GiftStatus.Known;
-            }
 
-            await _applicationDbContext.SaveChangesAsync();
+                await _applicationDbContext.SaveChangesAsync();
+            }
 
             return Ok(new
             {
+                id = giftingTo.Id,
                 name = $"{giftingTo.Name} {giftingTo.SurName}",
                 wish = giftingTo.Wish, 
                 unwish = giftingTo.UnWish,
+                note = info.Note,
+                annonceNote = info.AnnonceNote,
                 status = info.Status
             });
         }
@@ -158,7 +186,8 @@ namespace santusApi.Controllers
 
             return Ok(new
             {
-                status = info.Status
+                status = info.Status,
+                note = info.Status == GiftStatus.Gifted ? info.Note : null
             });
         }
     }

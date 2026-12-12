@@ -12,6 +12,7 @@ import MePage from './pages/me_page';
 import GiftPage from './pages/gift_page';
 import SantaPage from './pages/santa_page';
 import GiftsPage from './pages/gifts_page';
+import ManualGiftingPage from './pages/manual_gifting_page';
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(
@@ -26,6 +27,7 @@ root.render(
         <Route path="santa" element={<SantaPage></SantaPage>} />
         <Route path="gifts" element={<GiftsPage></GiftsPage>} />
         <Route path="register" element={<RegisterPage></RegisterPage>} />
+        <Route path="manualGifing" element={<ManualGiftingPage></ManualGiftingPage>} />
         <Route path="*" element={<div>Страница не найдена</div>} />
       </Route>
     </Routes>
