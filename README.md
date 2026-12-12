@@ -3,7 +3,7 @@
 # santus
 
 santus - self-hosted сайт для игры в тайного санту.
-[AI USAGE](https://github.com/Arfind2321/santus/blob/main/AI%20USAGE.md)
+[AI USAGE](https://github.com/Arfind2321/santus/blob/main/AI_USAGE.md)
 
 ## Зачем
 
