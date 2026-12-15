@@ -38,6 +38,29 @@ namespace santusApi.Controllers
             });
         }
 
+        [HttpGet("getUIDByGifterId")]
+        public async Task<IActionResult> GetUIDByGifterId([FromQuery] string id)
+        {
+            UserModel? user = _userService.GetUserById(User.FindFirst("id").Value);
+
+            if (user == null) return Unauthorized();
+
+            if (user.AdminLevel == AdminLevel.None) return BadRequest();
+
+            UserModel? gifter = _userService.GetUserById(id);
+
+            if (gifter == null) return NotFound();
+
+            GiftingInfo? info = _giftingService.GetGiftingByGifter(gifter);
+
+            if (info == null) return NotFound();
+
+            return Ok(new
+            {
+                uid = info.uId
+            });
+        }
+
         [HttpGet("getGifts")]
         public async Task<IActionResult> GetGift()
         {

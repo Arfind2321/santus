@@ -19,7 +19,7 @@ services:
       - "80:80"
       - "443:443"
     volumes:
-      - ./app/build/:/www:ro
+      - ./app/dist/:/www:ro
       - ./nginx:/etc/nginx/conf.d/:ro
       - ./cert:/root/cert/:ro
       - ./static:/static:ro
@@ -31,4 +31,4 @@ services:
   #  volumes:
   #    - ./certbot/conf:/etc/letsencrypt
   #    - ./certbot/www:/var/www/certbot
-  #  command: certonly --webroot -w /var/www/certbot --force-renewal --email arsenijromanov516@gmail.com --agree-tos -d santus.arfind.site
+  #  command: certonly --webroot -w /var/www/certbot --force-renewal --email *ваша почта* --agree-tos -d *ваш домен*

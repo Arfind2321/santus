@@ -126,6 +126,8 @@ namespace santusApi.Controllers
 
             if (info == null) return NotFound();
 
+            if (info.Status == GiftStatus.Gifted) return BadRequest();
+
             bool ok = await _giftingService.SetNote(info, request);
 
             if (!ok)
@@ -169,7 +171,8 @@ namespace santusApi.Controllers
                 unwish = giftingTo.UnWish,
                 note = info.Note,
                 annonceNote = info.AnnonceNote,
-                status = info.Status
+                status = info.Status,
+                uid = info.uId
             });
         }
 
