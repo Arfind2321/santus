@@ -3,7 +3,7 @@
 # santus
 
 santus - self-hosted сайт для игры в тайного санту.
-[AI USAGE](https://github.com/Arfind2321/santus/blob/main/AI%20USAGE.md)
+[AI USAGE](https://github.com/Arfind2321/santus/blob/main/AI_USAGE.md)
 
 ## Зачем
 
@@ -90,10 +90,16 @@ cd santus
         участок server в конфиге nginx.
 
 
-2. Скомпилируйте фронтенд:
+2.1. Скомпилируйте фронтенд:
 ```shell
 cd src/app
 npm run build
+```
+
+2.2. Либо запустите его без компиляции для nginx:
+```shell
+cd src/app
+npm run start
 ```
 
 3. Запустите сайт:
