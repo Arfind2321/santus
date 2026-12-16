@@ -94,13 +94,15 @@ cd santus
 2.1. Скомпилируйте фронтенд:
 ```shell
 cd src/app
+npm install
 npm run build
 ```
 
 2.2. Либо запустите его без компиляции для nginx:
 ```shell
 cd src/app
-npm run start
+npm install
+npm run dev
 ```
 
 3. Запустите сайт:
